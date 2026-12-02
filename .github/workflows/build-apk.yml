@@ -24,10 +24,20 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build Debug APK
-        run: gradle assembleDebug
+        run: |
+          if [ -f "BatteryPeekApp.zip" ]; then
+            unzip -o BatteryPeekApp.zip
+            cd BatteryPeekApp && gradle assembleDebug
+          elif [ -d "app" ]; then
+            gradle assembleDebug
+          else
+            echo "Error: app folder aur BatteryPeekApp.zip dono missing hain!"
+            exit 1
+          fi
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: BatteryPeekApp-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
+
